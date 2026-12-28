@@ -10,6 +10,14 @@ This repository is being assembled from the existing [LG-7 group project](https:
 
 The new source files and tests are in their original project paths. Updates to pre-existing shared files are recorded in [shared-files.patch](contributions/aravindh/shared-files.patch), with integration instructions in [the contribution manifest](contributions/aravindh/README.md).
 
+## Manikanta — Phase 2 (MongoDB) & Phase 3 (Frontend)
+
+- Phase 2 MongoDB & Mongoose API (`phase-2-mongodb/`, Modules 8–10)
+- Phase 3 React + Vite + Tailwind marketplace UI (`frontend/`)
+- Milestone-completion-before-review integration fix (`c18227c`)
+
+The new Phase 2 and Phase 3 directories are in their original project paths. Updates to shared Phase 1 files are isolated in [shared-files.patch](contributions/manikanta/shared-files.patch), with source commits and integration instructions in [the contribution manifest](contributions/manikanta/README.md).
+
 ## Team collaboration
 
 Each member should push only their documented work using their own verified GitHub identity, preserve source attribution, and coordinate on shared files. Do not overwrite another member's work or rewrite history. Do not commit credentials, databases, dependencies or generated output.

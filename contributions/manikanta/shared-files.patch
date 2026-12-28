@@ -1,0 +1,216 @@
+diff --git a/phase-1-sqlite/src/controllers/contract.controller.js b/phase-1-sqlite/src/controllers/contract.controller.js
+index f3d1c0d..3e39476 100644
+--- a/phase-1-sqlite/src/controllers/contract.controller.js
++++ b/phase-1-sqlite/src/controllers/contract.controller.js
+@@ -299,7 +299,13 @@ const updateContractStatus = asyncHandler(async (req, res) => {
+     const approvedMilestones = milestoneStats.approved || 0;
+ 
+     if (targetStatus === 'completed') {
+-      if (totalMilestones > 0 && approvedMilestones < totalMilestones) {
++      if (totalMilestones === 0) {
++        throw new ApiError(
++          409,
++          'Cannot complete contract without at least one approved milestone'
++        );
++      }
++      if (approvedMilestones < totalMilestones) {
+         throw new ApiError(
+           409,
+           'Cannot complete contract while unapproved milestones remain'
+diff --git a/phase-1-sqlite/src/controllers/review.controller.js b/phase-1-sqlite/src/controllers/review.controller.js
+index 1385077..1bdeffd 100644
+--- a/phase-1-sqlite/src/controllers/review.controller.js
++++ b/phase-1-sqlite/src/controllers/review.controller.js
+@@ -128,6 +128,19 @@ const createReviewForContract = asyncHandler(async (req, res) => {
+       );
+     }
+ 
++    const approvedWork = await db.get(
++      `SELECT COUNT(*) AS count
++       FROM milestones
++       WHERE contract_id = ? AND status = 'approved'`,
++      [contractId]
++    );
++    if (!approvedWork || approvedWork.count === 0) {
++      throw new ApiError(
++        409,
++        'Reviews require at least one approved milestone confirming completed work'
++      );
++    }
++
+     const existing = await db.get(
+       'SELECT id FROM reviews WHERE contract_id = ? AND reviewer_id = ?',
+       [contractId, req.user.id]
+diff --git a/phase-1-sqlite/tests/module5.test.js b/phase-1-sqlite/tests/module5.test.js
+index dd5bb07..8e1bd21 100644
+--- a/phase-1-sqlite/tests/module5.test.js
++++ b/phase-1-sqlite/tests/module5.test.js
+@@ -555,3 +555,54 @@ test('Admin can create and delete a fresh active contract without approved miles
+   assert.equal(gig3.status, 'open');
+   assert.equal(bid4.status, 'pending');
+ });
++
++test('Active contract with zero milestones cannot be marked completed prematurely', async () => {
++  const gigRes = await fetch(`${baseUrl}/api/v1/gigs`, {
++    method: 'POST',
++    headers: authHeader(client2Token),
++    body: JSON.stringify({
++      title: 'Zero Milestone Guard Gig',
++      description: 'Ensures contracts cannot be completed without approved milestones.',
++      budget: 600,
++    }),
++  });
++  const gigId = (await gigRes.json()).data.gig.id;
++
++  const bidRes = await fetch(`${baseUrl}/api/v1/gigs/${gigId}/bids`, {
++    method: 'POST',
++    headers: authHeader(freelancer2Token),
++    body: JSON.stringify({
++      amount: 600,
++      delivery_days: 7,
++      proposal: 'Testing zero-milestone completion guard cleanly.',
++    }),
++  });
++  const bidId = (await bidRes.json()).data.bid.id;
++
++  const acceptBody = await (
++    await fetch(`${baseUrl}/api/v1/bids/${bidId}/accept`, {
++      method: 'PATCH',
++      headers: { Authorization: `Bearer ${client2Token}` },
++    })
++  ).json();
++
++  // Bid acceptance MUST leave contract active and gig in_progress.
++  assert.equal(acceptBody.data.contract.status, 'active');
++  assert.equal(acceptBody.data.contract.completed_at, null);
++  assert.equal(acceptBody.data.bid.gig_status, 'in_progress');
++
++  const contractId = acceptBody.data.contract.id;
++
++  // Completing with 0 milestones MUST be blocked with 409.
++  const completeRes = await fetch(`${baseUrl}/api/v1/contracts/${contractId}/status`, {
++    method: 'PATCH',
++    headers: authHeader(client2Token),
++    body: JSON.stringify({ status: 'completed' }),
++  });
++  assert.equal(completeRes.status, 409);
++
++  // Confirm DB stayed active / in_progress.
++  const db = getDb();
++  assert.equal((await db.get('SELECT status FROM contracts WHERE id = ?', [contractId])).status, 'active');
++  assert.equal((await db.get('SELECT status FROM gigs WHERE id = ?', [gigId])).status, 'in_progress');
++});
+diff --git a/phase-1-sqlite/tests/module6.test.js b/phase-1-sqlite/tests/module6.test.js
+index fc1bdb6..51e8f20 100644
+--- a/phase-1-sqlite/tests/module6.test.js
++++ b/phase-1-sqlite/tests/module6.test.js
+@@ -8,7 +8,7 @@ process.env.NODE_ENV = 'test';
+ process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
+ 
+ const app = require('../src/app');
+-const { connectDb, closeDb } = require('../src/config/database');
++const { connectDb, getDb, closeDb } = require('../src/config/database');
+ const { seedDatabase } = require('../src/db/seed');
+ 
+ let server;
+@@ -49,21 +49,37 @@ async function createCompletedContract(clientToken, freelancerToken, title) {
+   });
+   const bidId = (await bidRes.json()).data.bid.id;
+ 
+-  const contractId = (
+-    await (
+-      await fetch(`${baseUrl}/api/v1/bids/${bidId}/accept`, {
+-        method: 'PATCH',
+-        headers: { Authorization: `Bearer ${clientToken}` },
+-      })
+-    ).json()
+-  ).data.contract.id;
+-
+-  const completeRes = await fetch(`${baseUrl}/api/v1/contracts/${contractId}/status`, {
++  const acceptRes = await fetch(`${baseUrl}/api/v1/bids/${bidId}/accept`, {
+     method: 'PATCH',
++    headers: { Authorization: `Bearer ${clientToken}` },
++  });
++  assert.equal(acceptRes.status, 200);
++  const acceptBody = await acceptRes.json();
++  const contractId = acceptBody.data.contract.id;
++  assert.equal(acceptBody.data.contract.status, 'active');
++
++  // Follow the real milestone workflow before completion so approved work exists.
++  const milestoneRes = await fetch(`${baseUrl}/api/v1/contracts/${contractId}/milestones`, {
++    method: 'POST',
+     headers: authHeader(clientToken),
+-    body: JSON.stringify({ status: 'completed' }),
++    body: JSON.stringify({ title: 'Final Deliverable', amount: 500 }),
+   });
+-  assert.equal(completeRes.status, 200);
++  assert.equal(milestoneRes.status, 201);
++  const milestoneId = (await milestoneRes.json()).data.milestone.id;
++
++  const submitRes = await fetch(`${baseUrl}/api/v1/milestones/${milestoneId}/submit`, {
++    method: 'POST',
++    headers: authHeader(freelancerToken),
++    body: JSON.stringify({ deliverable_path: 'https://example.com/delivered-work' }),
++  });
++  assert.equal(submitRes.status, 200);
++
++  const approveRes = await fetch(`${baseUrl}/api/v1/milestones/${milestoneId}/approve`, {
++    method: 'PATCH',
++    headers: { Authorization: `Bearer ${clientToken}` },
++  });
++  assert.equal(approveRes.status, 200);
++  assert.equal((await approveRes.json()).data.contract.status, 'completed');
+   return contractId;
+ }
+ 
+@@ -329,3 +345,50 @@ test('Public review listing supports filtering, sorting, pagination, and ownersh
+   assert.equal(delBody.data.rating_summary.total_reviews, 1);
+   assert.equal(delBody.data.rating_summary.avg_rating, 5);
+ });
++
++test('Reviews are blocked on a legacy completed contract with zero approved milestones', async () => {
++  const db = getDb();
++  const gigRes = await fetch(`${baseUrl}/api/v1/gigs`, {
++    method: 'POST',
++    headers: authHeader(client2Token),
++    body: JSON.stringify({
++      title: 'Legacy No-Milestone Completed Gig',
++      description: 'Simulates an old completed contract with zero approved work.',
++      budget: 450,
++    }),
++  });
++  const gigId = (await gigRes.json()).data.gig.id;
++
++  const bidRes = await fetch(`${baseUrl}/api/v1/gigs/${gigId}/bids`, {
++    method: 'POST',
++    headers: authHeader(freelancer2Token),
++    body: JSON.stringify({
++      amount: 450,
++      delivery_days: 4,
++      proposal: 'Testing review guard on contracts without approved milestones.',
++    }),
++  });
++  const bidId = (await bidRes.json()).data.bid.id;
++
++  const contractId = (
++    await (
++      await fetch(`${baseUrl}/api/v1/bids/${bidId}/accept`, {
++        method: 'PATCH',
++        headers: { Authorization: `Bearer ${client2Token}` },
++      })
++    ).json()
++  ).data.contract.id;
++
++  // Simulate legacy record already marked completed without milestones (test in-memory DB only).
++  await db.run(
++    `UPDATE contracts SET status = 'completed', completed_at = CURRENT_TIMESTAMP WHERE id = ?`,
++    [contractId]
++  );
++
++  const reviewRes = await fetch(`${baseUrl}/api/v1/contracts/${contractId}/reviews`, {
++    method: 'POST',
++    headers: authHeader(client2Token),
++    body: JSON.stringify({ rating: 5, comment: 'Should be blocked without approved work' }),
++  });
++  assert.equal(reviewRes.status, 409);
++});
