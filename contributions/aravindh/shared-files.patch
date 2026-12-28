@@ -1,0 +1,968 @@
+diff --git a/phase-1-sqlite/package-lock.json b/phase-1-sqlite/package-lock.json
+index 58aa97f..8d966c2 100644
+--- a/phase-1-sqlite/package-lock.json
++++ b/phase-1-sqlite/package-lock.json
+@@ -14,6 +14,7 @@
+         "dotenv": "^18.0.10",
+         "express": "^5.3.0",
+         "jsonwebtoken": "^9.0.3",
++        "multer": "^2.5.0",
+         "sqlite": "^5.1.1",
+         "sqlite3": "^6.0.1"
+       },
+@@ -70,6 +71,12 @@
+         "node": ">= 8"
+       }
+     },
++    "node_modules/append-field": {
++      "version": "1.0.0",
++      "resolved": "https://registry.npmjs.org/append-field/-/append-field-1.0.0.tgz",
++      "integrity": "sha512-klpgFSWLW1ZEs8svjfb7g4qWY0YS5imI82dTg+QahUvJ8YqAY0P10Uk8tTyh9ZGuYEZEMaeJYCF5BFuX552hsw==",
++      "license": "MIT"
++    },
+     "node_modules/balanced-match": {
+       "version": "4.0.4",
+       "resolved": "https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz",
+@@ -222,6 +229,17 @@
+       "integrity": "sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==",
+       "license": "BSD-3-Clause"
+     },
++    "node_modules/busboy": {
++      "version": "1.6.0",
++      "resolved": "https://registry.npmjs.org/busboy/-/busboy-1.6.0.tgz",
++      "integrity": "sha512-8SFQbg/0hQ9xy3UNTB0YEnsNBbWfhf7RtnzpL7TkBiTBRfrQ9Fxcnz7VJsleJpyp6rVLvXiuORqjlHi5q+PYuA==",
++      "dependencies": {
++        "streamsearch": "^1.1.0"
++      },
++      "engines": {
++        "node": ">=10.16.0"
++      }
++    },
+     "node_modules/bytes": {
+       "version": "3.1.2",
+       "resolved": "https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz",
+@@ -1151,6 +1169,67 @@
+       "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+       "license": "MIT"
+     },
++    "node_modules/multer": {
++      "version": "2.5.0",
++      "resolved": "https://registry.npmjs.org/multer/-/multer-2.5.0.tgz",
++      "integrity": "sha512-BsqOzYGVq49JcW2IzoSAxeKYRevb+dGGPPWleOR8Lrlk4igwxu1/9pwSXlByhCb7MVZDrNJFC0IBP5/O5nLYRw==",
++      "license": "MIT",
++      "dependencies": {
++        "append-field": "^1.0.0",
++        "busboy": "^1.6.0",
++        "type-is": "^1.6.18"
++      },
++      "engines": {
++        "node": ">= 10.16.0"
++      },
++      "funding": {
++        "type": "opencollective",
++        "url": "https://opencollective.com/express"
++      }
++    },
++    "node_modules/multer/node_modules/media-typer": {
++      "version": "0.3.0",
++      "resolved": "https://registry.npmjs.org/media-typer/-/media-typer-0.3.0.tgz",
++      "integrity": "sha512-dq+qelQ9akHpcOl/gUVRTxVIOkAJ1wR3QAvb4RsVjS8oVoFjDGTc679wJYmUmknUF5HwMLOgb5O+a3KxfWapPQ==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 0.6"
++      }
++    },
++    "node_modules/multer/node_modules/mime-db": {
++      "version": "1.52.0",
++      "resolved": "https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz",
++      "integrity": "sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 0.6"
++      }
++    },
++    "node_modules/multer/node_modules/mime-types": {
++      "version": "2.1.35",
++      "resolved": "https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz",
++      "integrity": "sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==",
++      "license": "MIT",
++      "dependencies": {
++        "mime-db": "1.52.0"
++      },
++      "engines": {
++        "node": ">= 0.6"
++      }
++    },
++    "node_modules/multer/node_modules/type-is": {
++      "version": "1.6.18",
++      "resolved": "https://registry.npmjs.org/type-is/-/type-is-1.6.18.tgz",
++      "integrity": "sha512-TkRKr9sUTxEH8MdfuCSP7VizJyzRNMjj2J2do2Jr3Kym598JVdEksuzPQCnlFPW4ky9Q+iA+ma9BGm06XQBy8g==",
++      "license": "MIT",
++      "dependencies": {
++        "media-typer": "0.3.0",
++        "mime-types": "~2.1.24"
++      },
++      "engines": {
++        "node": ">= 0.6"
++      }
++    },
+     "node_modules/napi-build-utils": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/napi-build-utils/-/napi-build-utils-2.0.0.tgz",
+@@ -1790,6 +1869,14 @@
+         "node": ">= 0.8"
+       }
+     },
++    "node_modules/streamsearch": {
++      "version": "1.1.0",
++      "resolved": "https://registry.npmjs.org/streamsearch/-/streamsearch-1.1.0.tgz",
++      "integrity": "sha512-Mcc5wHehp9aXz1ax6bZUyY5afg9u2rv5cqQI3mRrYkGC8rW2hM02jWuwjtL++LS5qinSyhj2QfLyNsuc+VsExg==",
++      "engines": {
++        "node": ">=10.0.0"
++      }
++    },
+     "node_modules/string_decoder": {
+       "version": "1.4.0",
+       "resolved": "https://registry.npmjs.org/string_decoder/-/string_decoder-1.4.0.tgz",
+diff --git a/phase-1-sqlite/package.json b/phase-1-sqlite/package.json
+index 8085c98..3018985 100644
+--- a/phase-1-sqlite/package.json
++++ b/phase-1-sqlite/package.json
+@@ -23,6 +23,7 @@
+     "dotenv": "^18.0.10",
+     "express": "^5.3.0",
+     "jsonwebtoken": "^9.0.3",
++    "multer": "^2.5.0",
+     "sqlite": "^5.1.1",
+     "sqlite3": "^6.0.1"
+   },
+diff --git a/phase-1-sqlite/postman/LG7-Phase1.postman_collection.json b/phase-1-sqlite/postman/LG7-Phase1.postman_collection.json
+index a2ce3eb..9a9cc0f 100644
+--- a/phase-1-sqlite/postman/LG7-Phase1.postman_collection.json
++++ b/phase-1-sqlite/postman/LG7-Phase1.postman_collection.json
+@@ -9,7 +9,11 @@
+     { "key": "token", "value": "" },
+     { "key": "gigId", "value": "1" },
+     { "key": "skillId", "value": "1" },
+-    { "key": "bidId", "value": "1" }
++    { "key": "bidId", "value": "1" },
++    { "key": "contractId", "value": "2" },
++    { "key": "milestoneId", "value": "4" },
++    { "key": "userId", "value": "4" },
++    { "key": "reviewId", "value": "1" }
+   ],
+   "item": [
+     {
+@@ -417,6 +421,402 @@
+           }
+         }
+       ]
++    },
++    {
++      "name": "7. Contracts",
++      "item": [
++        {
++          "name": "List My Contracts (or All for Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts"
++          }
++        },
++        {
++          "name": "Get Contract Details & Milestones",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts/{{contractId}}"
++          }
++        },
++        {
++          "name": "Create Contract from Pending Bid (Admin)",
++          "request": {
++            "method": "POST",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"bid_id\": 4\n}"
++            },
++            "url": "{{baseUrl}}/contracts"
++          }
++        },
++        {
++          "name": "Update Contract Agreed Amount (Owner Client / Admin)",
++          "request": {
++            "method": "PUT",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"agreed_amount\": 1200\n}"
++            },
++            "url": "{{baseUrl}}/contracts/{{contractId}}"
++          }
++        },
++        {
++          "name": "Update Contract Status (Owner Client / Admin)",
++          "request": {
++            "method": "PATCH",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"status\": \"completed\"\n}"
++            },
++            "url": "{{baseUrl}}/contracts/{{contractId}}/status"
++          }
++        },
++        {
++          "name": "Delete Active Contract Without Approved Milestones (Admin)",
++          "request": {
++            "method": "DELETE",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts/{{contractId}}"
++          }
++        }
++      ]
++    },
++    {
++      "name": "8. Milestones",
++      "item": [
++        {
++          "name": "List Milestones for Contract",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts/{{contractId}}/milestones"
++          }
++        },
++        {
++          "name": "Create Milestone (Owner Client / Admin)",
++          "event": [
++            {
++              "listen": "test",
++              "script": {
++                "exec": [
++                  "const json = pm.response.json();",
++                  "if (json.data && json.data.milestone) {",
++                  "  pm.collectionVariables.set('milestoneId', String(json.data.milestone.id));",
++                  "}"
++                ]
++              }
++            }
++          ],
++          "request": {
++            "method": "POST",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"title\": \"API Integration\",\n  \"description\": \"Build and test endpoints\",\n  \"amount\": 400,\n  \"due_date\": \"2027-03-01\"\n}"
++            },
++            "url": "{{baseUrl}}/contracts/{{contractId}}/milestones"
++          }
++        },
++        {
++          "name": "Get Milestone by ID",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}"
++          }
++        },
++        {
++          "name": "Update Milestone (Owner Client / Admin)",
++          "request": {
++            "method": "PUT",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"title\": \"API Integration & Docs\",\n  \"amount\": 450\n}"
++            },
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}"
++          }
++        },
++        {
++          "name": "Submit Deliverable (Assigned Freelancer)",
++          "request": {
++            "method": "POST",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"deliverable_path\": \"https://example.com/deliverable-pr-1\"\n}"
++            },
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/submit"
++          }
++        },
++        {
++          "name": "Approve Milestone (Owner Client / Admin)",
++          "request": {
++            "method": "PATCH",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/approve"
++          }
++        },
++        {
++          "name": "Reject Milestone (Owner Client / Admin)",
++          "request": {
++            "method": "PATCH",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/reject"
++          }
++        },
++        {
++          "name": "Delete Pending/Rejected Milestone (Owner Client / Admin)",
++          "request": {
++            "method": "DELETE",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}"
++          }
++        }
++      ]
++    },
++    {
++      "name": "9. Reviews & Ratings",
++      "item": [
++        {
++          "name": "Submit Review for Completed Contract (Participant)",
++          "event": [
++            {
++              "listen": "test",
++              "script": {
++                "exec": [
++                  "const json = pm.response.json();",
++                  "if (json.data && json.data.review) {",
++                  "  pm.collectionVariables.set('reviewId', String(json.data.review.id));",
++                  "}"
++                ]
++              }
++            }
++          ],
++          "request": {
++            "method": "POST",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Great work and clear communication throughout the project.\"\n}"
++            },
++            "url": "{{baseUrl}}/contracts/{{contractId}}/reviews"
++          }
++        },
++        {
++          "name": "List Reviews for Contract (Party / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts/{{contractId}}/reviews"
++          }
++        },
++        {
++          "name": "List Reviews for User + Rating Summary (Public)",
++          "request": {
++            "method": "GET",
++            "url": "{{baseUrl}}/users/{{userId}}/reviews?page=1&limit=10&sort=newest"
++          }
++        },
++        {
++          "name": "List All Reviews (Filter, Sort, Paginate)",
++          "request": {
++            "method": "GET",
++            "url": "{{baseUrl}}/reviews?minRating=4&sort=highest&page=1&limit=10"
++          }
++        },
++        {
++          "name": "Get Review by ID (Public)",
++          "request": {
++            "method": "GET",
++            "url": "{{baseUrl}}/reviews/{{reviewId}}"
++          }
++        },
++        {
++          "name": "Update Review (Reviewer Owner / Admin)",
++          "request": {
++            "method": "PUT",
++            "header": [
++              { "key": "Content-Type", "value": "application/json" },
++              { "key": "Authorization", "value": "Bearer {{token}}" }
++            ],
++            "body": {
++              "mode": "raw",
++              "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Updated feedback after final delivery.\"\n}"
++            },
++            "url": "{{baseUrl}}/reviews/{{reviewId}}"
++          }
++        },
++        {
++          "name": "Delete Review (Reviewer Owner / Admin)",
++          "request": {
++            "method": "DELETE",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reviews/{{reviewId}}"
++          }
++        }
++      ]
++    },
++    {
++      "name": "10. File Management",
++      "item": [
++        {
++          "name": "Upload Milestone Deliverable (Assigned Freelancer)",
++          "request": {
++            "method": "POST",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "body": {
++              "mode": "formdata",
++              "formdata": [
++                { "key": "file", "type": "file", "src": [] }
++              ]
++            },
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/deliverable"
++          }
++        },
++        {
++          "name": "Download Milestone Deliverable (Party / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/deliverable"
++          }
++        },
++        {
++          "name": "Delete Milestone Deliverable (Assigned Freelancer / Admin)",
++          "request": {
++            "method": "DELETE",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/milestones/{{milestoneId}}/deliverable"
++          }
++        },
++        {
++          "name": "List Contract Deliverable Files (Party / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/contracts/{{contractId}}/files"
++          }
++        },
++        {
++          "name": "Upload Gig Attachment (Owner Client / Admin)",
++          "request": {
++            "method": "POST",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "body": {
++              "mode": "formdata",
++              "formdata": [
++                { "key": "file", "type": "file", "src": [] }
++              ]
++            },
++            "url": "{{baseUrl}}/gigs/{{gigId}}/attachment"
++          }
++        },
++        {
++          "name": "Download Gig Attachment (Authenticated)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/gigs/{{gigId}}/attachment"
++          }
++        },
++        {
++          "name": "Delete Gig Attachment (Owner Client / Admin)",
++          "request": {
++            "method": "DELETE",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/gigs/{{gigId}}/attachment"
++          }
++        }
++      ]
++    },
++    {
++      "name": "11. Monthly Reports & CSV Exports",
++      "item": [
++        {
++          "name": "Monthly Earnings Report JSON (Freelancer / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/earnings/monthly?year=2026&month=11"
++          }
++        },
++        {
++          "name": "Monthly Earnings Report CSV Stream (Freelancer / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/earnings/monthly?year=2026&month=11&format=csv"
++          }
++        },
++        {
++          "name": "Yearly Earnings Summary (Freelancer / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/earnings/summary?year=2026"
++          }
++        },
++        {
++          "name": "Monthly Projects Report JSON (Client / Freelancer / Admin)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/projects/monthly?year=2026&month=11"
++          }
++        },
++        {
++          "name": "Monthly Projects Report CSV Stream",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/projects/monthly?year=2026&month=11&format=csv"
++          }
++        },
++        {
++          "name": "Admin Monthly Overview JSON (Admin Only)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/admin/overview?year=2026&month=12"
++          }
++        },
++        {
++          "name": "Admin Top Freelancers CSV Stream (Admin Only)",
++          "request": {
++            "method": "GET",
++            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
++            "url": "{{baseUrl}}/reports/admin/overview?year=2026&month=12&format=csv"
++          }
++        }
++      ]
+     }
+   ]
+ }
+diff --git a/phase-1-sqlite/src/app.js b/phase-1-sqlite/src/app.js
+index 724fb83..dea6da2 100644
+--- a/phase-1-sqlite/src/app.js
++++ b/phase-1-sqlite/src/app.js
+@@ -7,6 +7,11 @@ const skillRoutes = require('./routes/skill.routes');
+ const userSkillsRoutes = require('./routes/userSkills.routes');
+ const gigRoutes = require('./routes/gig.routes');
+ const bidRoutes = require('./routes/bid.routes');
++const contractRoutes = require('./routes/contract.routes');
++const milestoneRoutes = require('./routes/milestone.routes');
++const reviewRoutes = require('./routes/review.routes');
++const reportRoutes = require('./routes/report.routes');
++const { listReviewsForUser } = require('./controllers/review.controller');
+ const { notFoundHandler, errorHandler } = require('./middleware/error.middleware');
+ 
+ const app = express();
+@@ -42,8 +47,13 @@ app.use('/api/v1/health', healthRoutes);
+ app.use('/api/v1/auth', authRoutes);
+ app.use('/api/v1/skills', skillRoutes);
+ app.use('/api/v1/users/me/skills', userSkillsRoutes);
++app.get('/api/v1/users/:userId/reviews', listReviewsForUser);
+ app.use('/api/v1/gigs', gigRoutes);
+ app.use('/api/v1/bids', bidRoutes);
++app.use('/api/v1/contracts', contractRoutes);
++app.use('/api/v1/milestones', milestoneRoutes);
++app.use('/api/v1/reviews', reviewRoutes);
++app.use('/api/v1/reports', reportRoutes);
+ 
+ // 404 and centralized error handlers (must stay last)
+ app.use(notFoundHandler);
+diff --git a/phase-1-sqlite/src/routes/gig.routes.js b/phase-1-sqlite/src/routes/gig.routes.js
+index 7c41d27..d0e4387 100644
+--- a/phase-1-sqlite/src/routes/gig.routes.js
++++ b/phase-1-sqlite/src/routes/gig.routes.js
+@@ -11,6 +11,12 @@ const {
+   removeGigSkill,
+ } = require('../controllers/gig.controller');
+ const { createBid, listBidsForGig } = require('../controllers/bid.controller');
++const {
++  uploadGigAttachment,
++  downloadGigAttachment,
++  deleteGigAttachment,
++} = require('../controllers/file.controller');
++const { uploadSingleFile } = require('../middleware/upload.middleware');
+ const { authenticate } = require('../middleware/auth.middleware');
+ const { authorize } = require('../middleware/role.middleware');
+ 
+@@ -33,6 +39,17 @@ router.post('/:id/skills', authenticate, authorize('client', 'admin'), addGigSki
+ router.put('/:id/skills', authenticate, authorize('client', 'admin'), replaceGigSkills);
+ router.delete('/:id/skills/:skillId', authenticate, authorize('client', 'admin'), removeGigSkill);
+ 
++// Gig attachment file handling
++router.post(
++  '/:id/attachment',
++  authenticate,
++  authorize('client', 'admin'),
++  uploadSingleFile('file'),
++  uploadGigAttachment
++);
++router.get('/:id/attachment', authenticate, downloadGigAttachment);
++router.delete('/:id/attachment', authenticate, authorize('client', 'admin'), deleteGigAttachment);
++
+ // Nested bid routes for a gig
+ router.post('/:gigId/bids', authenticate, authorize('freelancer'), createBid);
+ router.get('/:gigId/bids', authenticate, authorize('client', 'admin'), listBidsForGig);
+diff --git a/phase-1-sqlite/src/utils/validation.util.js b/phase-1-sqlite/src/utils/validation.util.js
+index 0a48a6b..5929f21 100644
+--- a/phase-1-sqlite/src/utils/validation.util.js
++++ b/phase-1-sqlite/src/utils/validation.util.js
+@@ -348,11 +348,321 @@ function validateBidStatusFilter(rawStatus) {
+   return normalized;
+ }
+ 
++const CONTRACT_STATUSES = ['active', 'completed', 'cancelled'];
++const MILESTONE_STATUSES = ['pending', 'submitted', 'approved', 'rejected'];
++
++function validateContractStatusFilter(rawStatus) {
++  if (rawStatus === undefined || rawStatus === '') {
++    return null;
++  }
++  const normalized = String(rawStatus).trim().toLowerCase();
++  if (!CONTRACT_STATUSES.includes(normalized)) {
++    throw new ApiError(
++      400,
++      `status must be one of: ${CONTRACT_STATUSES.join(', ')}`
++    );
++  }
++  return normalized;
++}
++
++function validateMilestoneStatusFilter(rawStatus) {
++  if (rawStatus === undefined || rawStatus === '') {
++    return null;
++  }
++  const normalized = String(rawStatus).trim().toLowerCase();
++  if (!MILESTONE_STATUSES.includes(normalized)) {
++    throw new ApiError(
++      400,
++      `status must be one of: ${MILESTONE_STATUSES.join(', ')}`
++    );
++  }
++  return normalized;
++}
++
++function validateCreateContractInput(body = {}) {
++  const bidId = validatePositiveInteger(
++    body.bid_id !== undefined ? body.bid_id : body.bidId,
++    'bid_id'
++  );
++  const rawAgreed =
++    body.agreed_amount !== undefined ? body.agreed_amount : body.agreedAmount;
++  const agreedAmount =
++    rawAgreed !== undefined && rawAgreed !== null && rawAgreed !== ''
++      ? validatePositiveNumber(rawAgreed, 'agreed_amount')
++      : null;
++
++  return { bidId, agreedAmount };
++}
++
++function validateUpdateContractInput(body = {}) {
++  if (body.status !== undefined) {
++    throw new ApiError(
++      400,
++      'Contract status cannot be updated here. Use PATCH /contracts/:id/status'
++    );
++  }
++  const rawAgreed =
++    body.agreed_amount !== undefined ? body.agreed_amount : body.agreedAmount;
++  if (rawAgreed === undefined) {
++    throw new ApiError(400, 'Provide agreed_amount to update');
++  }
++  return {
++    agreed_amount: validatePositiveNumber(rawAgreed, 'agreed_amount'),
++  };
++}
++
++function validateContractStatusInput(body = {}) {
++  if (typeof body.status !== 'string') {
++    throw new ApiError(400, 'status is required (completed or cancelled)');
++  }
++  const status = body.status.trim().toLowerCase();
++  if (!['completed', 'cancelled'].includes(status)) {
++    throw new ApiError(400, 'status must be either "completed" or "cancelled"');
++  }
++  return status;
++}
++
++function validateCreateMilestoneInput(body = {}) {
++  const title = requireNonEmptyString(body.title, 'Title', { min: 3, max: 150 });
++  const amount = validatePositiveNumber(body.amount, 'Amount');
++
++  let description = '';
++  if (body.description !== undefined && body.description !== null) {
++    if (typeof body.description !== 'string') {
++      throw new ApiError(400, 'Description must be a string');
++    }
++    description = body.description.trim();
++    if (description.length > 3000) {
++      throw new ApiError(400, 'Description must be at most 3000 characters long');
++    }
++  }
++
++  const dueDate = validateDateString(
++    body.due_date !== undefined ? body.due_date : body.dueDate,
++    'Due date'
++  );
++
++  return { title, description, amount, dueDate };
++}
++
++function validateUpdateMilestoneInput(body = {}) {
++  if (body.status !== undefined) {
++    throw new ApiError(
++      400,
++      'Milestone status cannot be updated here. Use submit, approve, or reject endpoints'
++    );
++  }
++
++  const updates = {};
++  if (body.title !== undefined) {
++    updates.title = requireNonEmptyString(body.title, 'Title', { min: 3, max: 150 });
++  }
++  if (body.description !== undefined) {
++    if (typeof body.description !== 'string') {
++      throw new ApiError(400, 'Description must be a string');
++    }
++    const trimmed = body.description.trim();
++    if (trimmed.length > 3000) {
++      throw new ApiError(400, 'Description must be at most 3000 characters long');
++    }
++    updates.description = trimmed;
++  }
++  if (body.amount !== undefined) {
++    updates.amount = validatePositiveNumber(body.amount, 'Amount');
++  }
++  const rawDueDate = body.due_date !== undefined ? body.due_date : body.dueDate;
++  if (rawDueDate !== undefined) {
++    updates.due_date = validateDateString(rawDueDate, 'Due date');
++  }
++
++  if (Object.keys(updates).length === 0) {
++    throw new ApiError(400, 'Provide at least one field to update');
++  }
++
++  return updates;
++}
++
++function validateSubmitMilestoneInput(body = {}) {
++  const rawDeliverable =
++    body.deliverable_path !== undefined
++      ? body.deliverable_path
++      : body.deliverable_url !== undefined
++        ? body.deliverable_url
++        : body.deliverable !== undefined
++          ? body.deliverable
++          : undefined;
++
++  const deliverablePath = requireNonEmptyString(
++    rawDeliverable,
++    'Deliverable reference',
++    { min: 3, max: 500 }
++  );
++
++  return { deliverablePath };
++}
++
++const REVIEW_SORT_MAP = {
++  newest: 'r.created_at DESC, r.id DESC',
++  oldest: 'r.created_at ASC, r.id ASC',
++  highest: 'r.rating DESC, r.created_at DESC, r.id DESC',
++  lowest: 'r.rating ASC, r.created_at DESC, r.id DESC',
++};
++
++function validateRating(value, fieldName = 'Rating') {
++  const num = Number(value);
++  if (!Number.isInteger(num) || num < 1 || num > 5) {
++    throw new ApiError(400, `${fieldName} must be an integer between 1 and 5`);
++  }
++  return num;
++}
++
++function validateReviewComment(rawComment) {
++  if (rawComment === undefined || rawComment === null) {
++    return '';
++  }
++  if (typeof rawComment !== 'string') {
++    throw new ApiError(400, 'Comment must be a string');
++  }
++  const trimmed = rawComment.trim();
++  if (trimmed.length > 2000) {
++    throw new ApiError(400, 'Comment must be at most 2000 characters long');
++  }
++  return trimmed;
++}
++
++function validateCreateReviewInput(body = {}) {
++  const rating = validateRating(body.rating, 'Rating');
++  const comment = validateReviewComment(body.comment);
++  return { rating, comment };
++}
++
++function validateUpdateReviewInput(body = {}) {
++  const updates = {};
++  if (body.rating !== undefined) {
++    updates.rating = validateRating(body.rating, 'Rating');
++  }
++  if (body.comment !== undefined) {
++    updates.comment = validateReviewComment(body.comment);
++  }
++  if (Object.keys(updates).length === 0) {
++    throw new ApiError(400, 'Provide rating and/or comment to update');
++  }
++  return updates;
++}
++
++function validateReviewListQuery(query = {}) {
++  const page =
++    query.page !== undefined ? validatePositiveInteger(query.page, 'page') : 1;
++  const limit =
++    query.limit !== undefined ? validatePositiveInteger(query.limit, 'limit') : 10;
++
++  if (limit > 50) {
++    throw new ApiError(400, 'limit cannot exceed 50');
++  }
++
++  const rating =
++    query.rating !== undefined && query.rating !== ''
++      ? validateRating(query.rating, 'rating')
++      : null;
++  const minRating =
++    query.minRating !== undefined && query.minRating !== ''
++      ? validateRating(query.minRating, 'minRating')
++      : null;
++  const maxRating =
++    query.maxRating !== undefined && query.maxRating !== ''
++      ? validateRating(query.maxRating, 'maxRating')
++      : null;
++
++  if (minRating !== null && maxRating !== null && minRating > maxRating) {
++    throw new ApiError(400, 'minRating cannot be greater than maxRating');
++  }
++
++  const revieweeId =
++    query.revieweeId !== undefined && query.revieweeId !== ''
++      ? validatePositiveInteger(query.revieweeId, 'revieweeId')
++      : null;
++  const reviewerId =
++    query.reviewerId !== undefined && query.reviewerId !== ''
++      ? validatePositiveInteger(query.reviewerId, 'reviewerId')
++      : null;
++  const contractId =
++    query.contractId !== undefined && query.contractId !== ''
++      ? validatePositiveInteger(query.contractId, 'contractId')
++      : null;
++
++  const sortKey =
++    typeof query.sort === 'string' && query.sort.trim() !== ''
++      ? query.sort.trim().toLowerCase()
++      : 'newest';
++
++  if (!Object.prototype.hasOwnProperty.call(REVIEW_SORT_MAP, sortKey)) {
++    throw new ApiError(
++      400,
++      `sort must be one of: ${Object.keys(REVIEW_SORT_MAP).join(', ')}`
++    );
++  }
++
++  return {
++    page,
++    limit,
++    offset: (page - 1) * limit,
++    rating,
++    minRating,
++    maxRating,
++    revieweeId,
++    reviewerId,
++    contractId,
++    sortKey,
++    orderBy: REVIEW_SORT_MAP[sortKey],
++  };
++}
++
++function validateYearQuery(rawYear) {
++  const now = new Date();
++  if (rawYear === undefined || rawYear === '') {
++    return now.getUTCFullYear();
++  }
++  const year = Number(rawYear);
++  if (!Number.isInteger(year) || year < 2000 || year > 2100) {
++    throw new ApiError(400, 'year must be an integer between 2000 and 2100');
++  }
++  return year;
++}
++
++function validateYearMonthQuery(query = {}) {
++  const now = new Date();
++  const year = validateYearQuery(query.year);
++
++  let month;
++  if (query.month === undefined || query.month === '') {
++    month = now.getUTCMonth() + 1;
++  } else {
++    month = Number(query.month);
++    if (!Number.isInteger(month) || month < 1 || month > 12) {
++      throw new ApiError(400, 'month must be an integer between 1 and 12');
++    }
++  }
++
++  const format =
++    query.format === undefined || query.format === ''
++      ? 'json'
++      : String(query.format).trim().toLowerCase();
++
++  if (!['json', 'csv'].includes(format)) {
++    throw new ApiError(400, 'format must be either "json" or "csv"');
++  }
++
++  const period = `${year}-${String(month).padStart(2, '0')}`;
++  return { year, month, period, format };
++}
++
+ module.exports = {
+   PUBLIC_ROLES,
+   ALL_ROLES,
+   GIG_STATUSES,
+   BID_STATUSES,
++  CONTRACT_STATUSES,
++  MILESTONE_STATUSES,
+   requireNonEmptyString,
+   validateEmail,
+   validatePassword,
+@@ -369,4 +679,18 @@ module.exports = {
+   validateCreateBidInput,
+   validateUpdateBidInput,
+   validateBidStatusFilter,
++  validateContractStatusFilter,
++  validateMilestoneStatusFilter,
++  validateCreateContractInput,
++  validateUpdateContractInput,
++  validateContractStatusInput,
++  validateCreateMilestoneInput,
++  validateUpdateMilestoneInput,
++  validateSubmitMilestoneInput,
++  validateRating,
++  validateCreateReviewInput,
++  validateUpdateReviewInput,
++  validateReviewListQuery,
++  validateYearQuery,
++  validateYearMonthQuery,
+ };
